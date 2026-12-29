@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf8f3">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Watchlog</title>
+  <link rel="icon" href="watchlog.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="tv" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="3"/><path d="M8 21h8"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M7 3v18M17 3v18M2 9h5m-5 6h5m10 0h5m-5-6h5M7 12h10"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="backupIcon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="m4 15 12-12q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM14 5l5 5"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v4h18v-4"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M3 16v4h18v-4"/></symbol>
+  </svg>
+  <header><div class="wrap bar">
+    <div class="brand"><img src="watchlog.svg" width="37" height="37" alt="">Watchlog</div>
+    <button id="backup" class="subtle"><svg><use href="#backupIcon"/></svg>Backup</button>
+  </div></header>
+  <main class="wrap">
+    <p id="error" role="alert" hidden></p>
+    <section id="welcome" hidden>
+      <img class="art" src="television.svg" alt="">
+      <h1>What are you watching?</h1>
+      <p>Add your first series or movie to start tracking.</p>
+      <div id="first" class="panel">
+        <form id="entry" autocomplete="off">
+          <div class="switch" role="group" aria-label="Title type">
+            <button type="button" id="series" aria-pressed="true"><svg><use href="#tv"/></svg>Series</button>
+            <button type="button" id="movie" aria-pressed="false"><svg><use href="#film"/></svg>Movie</button>
+          </div>
+          <div class="fields">
+            <label class="grow"><span id="nameLabel">Series title</span><input id="name" required maxlength="120" placeholder="e.g. Severance"></label>
+            <label id="totals">Episodes<input id="total" type="number" inputmode="numeric" required min="1" max="9999" placeholder="10"></label>
+          </div>
+          <details id="options">
+            <summary><svg><use href="#down"/></svg>Season &amp; progress</summary>
+            <div class="fields">
+              <label>Season<input id="season" type="number" min="1" max="9999" inputmode="numeric" value="1" required></label>
+              <label>Already watched<input id="seen" type="number" min="0" inputmode="numeric" value="0" required></label>
+            </div>
+          </details>
+          <p class="warning" role="alert" hidden></p>
+          <button class="primary wide" id="submit"><span>Start tracking</span><svg><use href="#arrow"/></svg></button>
+        </form>
+      </div>
+    </section>
+    <section id="library" hidden>
+      <div class="row"><h1>My library</h1><button id="add" class="primary"><svg><use href="#plus"/></svg>Add title</button></div>
+      <div class="tools">
+        <div id="filters" role="group" aria-label="Watch status"></div>
+        <label class="search"><svg><use href="#searchIcon"/></svg><input id="query" type="search" aria-label="Search titles" placeholder="Search titles"></label>
+      </div>
+      <div id="titles"></div>
+      <div id="noResults" hidden><h2>No matching titles</h2><button class="secondary" id="clear">Show all titles</button></div>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="heading">
+    <div class="row"><h2 id="heading"></h2><button id="dismiss" class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div id="body"></div>
+  </dialog>
+  <template id="backupPanel">
+    <p>Watchlog saves your library in this browser on this device. Download a copy before clearing browser data or changing computers.</p>
+    <button class="primary wide" id="save"><svg><use href="#download"/></svg>Download backup</button>
+    <button class="secondary wide" id="load"><svg><use href="#upload"/></svg>Restore from file</button>
+    <input type="file" accept=".json,application/json" hidden id="file">
+    <p class="warning" role="alert" hidden></p>
+  </template>
+  <div id="toast" hidden><span role="status"></span><button>Undo</button></div>
+</body>
+</html>
